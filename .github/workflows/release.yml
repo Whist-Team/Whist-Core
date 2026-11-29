@@ -31,7 +31,8 @@ jobs:
           echo "version=$(uvx --from=toml-cli toml get --toml-path=pyproject.toml project.version)" >> $GITHUB_OUTPUT
       - name: Bump version and create Tag
         run: |
-          VERSION=$(uv version --bump ${{ github.event.inputs.level }})
+          uv version --bump ${{ github.event.inputs.level }}
+          VERSION=$(uv version --short)
           git config user.name {{ github.actor }}
           git config user.email {{ github.actor_id }}+{{ github.actor }}@users.noreply.github.com
           git add pyproject.toml
