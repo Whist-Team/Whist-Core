@@ -25,3 +25,15 @@ class PlayOrderTestCase(TeamBaseTestCase):
     def test_to_team_list(self):
         players_by_team = self.order.to_team_list()
         self.assertEqual([[self.player_a, self.player_b], [self.player_c, self.player_d]], players_by_team)
+
+    def test_repr_shows_seating_and_next_player_without_advancing(self):
+        self.order.get_next_player()
+        before = self.order.model_dump()
+        self.assertEqual("PlayOrder(next_player='c', play_order=['a', 'c', 'b', 'd'])", repr(self.order))
+        self.assertEqual("next_player='c' play_order=['a', 'c', 'b', 'd']", str(self.order))
+        self.assertEqual(before, self.order.model_dump())
+        self.assertEqual(self.player_c, self.order.get_next_player().player)
+
+    def test_repr_empty_order(self):
+        order = PlayOrder(next_player=0, play_order=[])
+        self.assertEqual("PlayOrder(next_player=None, play_order=[])", repr(order))

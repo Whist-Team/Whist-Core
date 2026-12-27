@@ -17,6 +17,13 @@ class PlayOrder(BaseModel):
     next_player: int
     play_order: list[PlayerAtTable]
 
+    def __repr_args__(self):
+        """Show the next player and seating order by name without advancing the turn."""
+        names = [seat.player.username for seat in self.play_order]
+        next_name = names[self.next_player] if 0 <= self.next_player < len(names) else None
+        yield "next_player", next_name
+        yield "play_order", names
+
     def __iter__(self):
         """Iteration over all players."""
         return iter(self.play_order)
