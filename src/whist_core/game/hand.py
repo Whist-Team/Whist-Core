@@ -22,7 +22,10 @@ TRICKS_IN_GAME = 13
 
 class Hand(BaseModel):
     """
-    Hand of whist.
+    Track the tricks and trump suit for one deal of whist.
+
+    The tricks are stored in play order, including the current trick.
+    Each player's cards are kept on the player, not on the hand.
     """
 
     tricks: list[Trick] = []
@@ -30,8 +33,9 @@ class Hand(BaseModel):
 
     def done(self) -> bool:
         """
-        Check if the hand is done.
-        :return: True if the hand is done, else False
+        Check whether the final trick has started.
+
+        :return: True once the thirteenth trick exists, even if it is still in progress.
         :rtype: bool
         """
         return len(self.tricks) == TRICKS_IN_GAME and self.tricks[-1] is not None
@@ -39,16 +43,24 @@ class Hand(BaseModel):
     @property
     def current_trick(self):
         """
-        Returns the current trick.
+        Get the most recently started trick without advancing play.
+
+        :return: The last trick, whether in progress or complete.
+        :rtype: Trick
+        :raises IndexError: If no trick has been started.
         """
         return self.tricks[-1]
 
     @staticmethod
     def deal(play_order: PlayOrder) -> "Hand":
         """
-        Deals the hand and starts the first trick.
-        :return: the first trick
-        :rtype: Trick
+        Deal a full deck one card at a time and start the first trick.
+
+        The suit of the last card dealt determines trump for the entire hand.
+
+        :param play_order: The players in dealing order. Cards are added to their hands in place.
+        :return: A new hand with its trump suit set and its first trick ready to play.
+        :rtype: Hand
         """
         deck = UnorderedCardContainer.full()
         card: Card | None = None
@@ -63,9 +75,14 @@ class Hand(BaseModel):
 
     def next_trick(self, play_order: PlayOrder) -> Trick:
         """
-        Starts the next trick.
-        :return: the next trick
+        Append a new trick using the hand's trump suit.
+
+        :param play_order: The seating order for the first trick. For later tricks, the order is
+            rotated so the winner of the previous trick leads.
+        :return: The newly started trick.
         :rtype: Trick
+        :raises HandDoneError: If the thirteenth trick has already started.
+        :raises TrickNotDoneWarning: If any of the first twelve tricks is still in progress.
         """
         if self.done():
             raise HandDoneError
@@ -81,17 +98,35 @@ class Hand(BaseModel):
 
     @deprecated("Use 'model_dump()' instead")
     def dict(self, *args, **kwargs):
-        """Returns as dictionary."""
+        """
+        Serialize the hand using the deprecated Pydantic API. Use :meth:`model_dump` instead.
+
+        :param args: Forwarded to ``BaseModel.dict``, which accepts only keyword arguments.
+        :param kwargs: Keyword arguments forwarded to ``BaseModel.dict``.
+        :return: A dictionary with the trump suit as a string if included.
+        """
         super_dict = super().dict(*args, **kwargs)
         return enforce_str_on_dict(super_dict, ["trump"])
 
     # fix trump to be returned as string
     # pylint: disable=too-many-arguments, duplicate-code
     def model_dump(self, *args: Any, **kwargs: Any) -> builtins.dict[str, Any]:
-        """Returns as dictionary."""
+        """
+        Serialize the hand, converting the trump suit to its name (for example, ``"hearts"``).
+
+        :param args: Forwarded to ``BaseModel.model_dump``, which accepts only keyword arguments.
+        :param kwargs: Pydantic serialization options, such as ``include`` and ``exclude``.
+        :return: A dictionary of the selected fields with ``trump`` as a string if included.
+        """
         model = super().model_dump(*args, **kwargs)
         return enforce_str_on_dict(model, ["trump"])
 
     def _winner_plays_first_card(self, play_order: PlayOrder) -> PlayOrder:
+        """
+        Rotate the seating order so the winner of the last trick leads.
+
+        :param play_order: The original seating order, which is left unchanged.
+        :return: A new play order starting with the winner.
+        """
         winner: PlayerAtTable = self.tricks[-1].winner
         return play_order.rotate(winner)
