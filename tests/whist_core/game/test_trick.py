@@ -14,6 +14,18 @@ class TrickTestCase(PlayerAtTableBaseTestCase):
     def test_not_done(self):
         self.assertFalse(self.trick.done)
 
+    def test_stacks_are_not_shared_between_tricks(self):
+        first_trick = Trick(play_order=self.player_order, trump=Suit.CLUBS)
+        second_trick = Trick(play_order=self.player_order, trump=Suit.HEARTS)
+        self.assertIsNot(first_trick.stack, second_trick.stack)
+        self.assertEqual(0, len(first_trick.stack))
+        self.assertEqual(0, len(second_trick.stack))
+
+        first_trick.stack.add(Card(suit=Suit.SPADES, rank=Rank.A))
+
+        self.assertEqual(1, len(first_trick.stack))
+        self.assertEqual(0, len(second_trick.stack))
+
     def test_done(self):
         self._play_four_cards()
 
