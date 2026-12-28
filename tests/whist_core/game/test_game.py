@@ -8,6 +8,7 @@ from whist_core.game.game import Game
 from whist_core.game.hand import Hand
 from whist_core.game.play_order import PlayOrder
 from whist_core.game.trick import Trick
+from whist_core.scoring.score import Score
 from whist_core.user.player import Player
 
 
@@ -56,3 +57,11 @@ class GameTestCase(TeamBaseTestCase):
         game_json = self.game.json()
         self.assertIsInstance(game_json, str)
         self.assertEqual(self.game, Game(**json.loads(game_json)))
+
+    def test_json_after_score(self):
+        self.game.score_card.add_score(Score([self.team_a, self.team_b], [1, 0]))
+        game_json = self.game.model_dump_json()
+        restored = Game(**json.loads(game_json))
+        self.assertEqual(self.game, restored)
+        self.assertEqual(1, restored.score_card.score(self.team_a))
+        self.assertEqual(0, restored.score_card.score(self.team_b))
