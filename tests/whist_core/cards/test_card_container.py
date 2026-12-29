@@ -208,29 +208,30 @@ class UnorderedCardContainerTestCase(TestCase):
 
     def test_json_empty(self):
         cc = UnorderedCardContainer.empty()
-        self.assertEqual({"cards": []}, json.loads(cc.json()))
+        self.assertEqual({"cards": []}, json.loads(cc.model_dump_json()))
 
     def test_json_empty_load(self):
         cc = UnorderedCardContainer.empty()
-        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.json())))
+        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.model_dump_json())))
 
     def test_json_some_cards(self):
         cc = UnorderedCardContainer.with_cards(
             Card(suit=Suit.HEARTS, rank=Rank.NUM_2), Card(suit=Suit.HEARTS, rank=Rank.NUM_4)
         )
         self.assertEqual(
-            {"cards": [{"suit": "hearts", "rank": "2"}, {"suit": "hearts", "rank": "4"}]}, json.loads(cc.json())
+            {"cards": [{"suit": "hearts", "rank": "2"}, {"suit": "hearts", "rank": "4"}]},
+            json.loads(cc.model_dump_json()),
         )
 
     def test_json_some_cards_load(self):
         cc = UnorderedCardContainer.with_cards(
             Card(suit=Suit.HEARTS, rank=Rank.NUM_2), Card(suit=Suit.HEARTS, rank=Rank.NUM_4)
         )
-        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.json())))
+        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.model_dump_json())))
 
     def test_json_full_load(self):
         cc = UnorderedCardContainer.full()
-        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.json())))
+        self.assertEqual(cc, UnorderedCardContainer(**json.loads(cc.model_dump_json())))
 
     def test_contains(self):
         cc = UnorderedCardContainer.with_cards(self.spades_king)

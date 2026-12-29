@@ -65,11 +65,16 @@ class TrickTestCase(PlayerAtTableBaseTestCase):
         player = self.player_order[0]
         player.hand.add(ace_spades)
         self.trick.play_card(player, ace_spades)
-        trick_json = self.trick.json()
+        trick_json = self.trick.model_dump_json()
         self.assertIsInstance(trick_json, str)
 
     def test_dict_trump(self):
         self.assertEqual({"trump": "clubs"}, self.trick.dict(include={"trump"}))
+        self.assertNotIn("trump", self.trick.dict(exclude={"trump"}))
+
+    def test_model_dump_trump(self):
+        self.assertIs(Suit.CLUBS, self.trick.model_dump()["trump"])
+        self.assertEqual({"trump": "clubs"}, self.trick.model_dump(mode="json", include={"trump"}))
 
     def _play_four_cards(self):
         ace_heart = Card(suit=Suit.HEARTS, rank=Rank.A)

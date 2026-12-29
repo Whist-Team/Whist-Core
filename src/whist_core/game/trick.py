@@ -69,5 +69,5 @@ class Trick(BaseModel):
 
     def dict(self, *args, **kwargs):
         """Returns dictionary."""
-        super_dict = super().dict(*args, **kwargs)
-        return enforce_str_on_dict(super_dict, {"trump"})
+        model = self.model_dump(*args, **kwargs)
+        return enforce_str_on_dict(model, {"trump"})

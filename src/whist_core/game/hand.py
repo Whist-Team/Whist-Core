@@ -82,8 +82,7 @@ class Hand(BaseModel):
     @deprecated("Use 'model_dump()' instead")
     def dict(self, *args, **kwargs):
         """Returns as dictionary."""
-        super_dict = super().dict(*args, **kwargs)
-        return enforce_str_on_dict(super_dict, ["trump"])
+        return self.model_dump(*args, **kwargs)
 
     # fix trump to be returned as string
     # pylint: disable=too-many-arguments, duplicate-code

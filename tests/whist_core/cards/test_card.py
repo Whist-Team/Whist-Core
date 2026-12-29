@@ -22,7 +22,10 @@ class CardTestCase(unittest.TestCase):
         self.assertEqual("ace of hearts", str(self.card))
 
     def test_dict(self):
-        self.assertEqual({"suit": "hearts", "rank": "ace"}, self.card.dict())
+        with self.assertWarnsRegex(DeprecationWarning, "Use model_dump instead") as caught:
+            result = self.card.dict()
+        self.assertEqual(1, len(caught.warnings))
+        self.assertEqual({"suit": "hearts", "rank": "ace"}, result)
 
     def test_dump(self):
         self.assertEqual({"suit": "hearts", "rank": "ace"}, self.card.model_dump())

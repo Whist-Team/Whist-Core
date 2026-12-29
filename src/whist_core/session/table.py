@@ -41,7 +41,7 @@ class Table(Session):
         if isinstance(matcher, dict):
             item_matcher_keys = sorted(matcher.keys())
             for subclass in subclass_registry.values():
-                matcher_keys = sorted(subclass.__fields__.keys())
+                matcher_keys = sorted(subclass.model_fields.keys())
                 if item_matcher_keys == matcher_keys:
                     matcher = subclass(**matcher)
                     break
