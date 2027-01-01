@@ -5,7 +5,8 @@ from tests.whist_core.team_base_test_case import TeamBaseTestCase
 from whist_core.error.table_error import PlayerNotJoinedError
 from whist_core.game.errors import HandNotDoneError
 from whist_core.game.game import Game
-from whist_core.game.hand import Hand
+from whist_core.game.hand import TRICKS_IN_GAME, Hand
+from whist_core.game.legal_checker import LegalChecker
 from whist_core.game.play_order import PlayOrder
 from whist_core.game.trick import Trick
 from whist_core.user.player import Player
@@ -19,6 +20,39 @@ class GameTestCase(TeamBaseTestCase):
     def test_first_hand(self):
         current_hand = self.game.next_hand()
         self.assertIsInstance(current_hand, Hand)
+
+    @staticmethod
+    def _play_trick(trick: Trick):
+        for player in trick.play_order:
+            card = next(c for c in player.hand if LegalChecker.check_legal(player.hand, c, trick.stack.first))
+            trick.play_card(player, card)
+
+    def test_second_hand(self):
+        # Scoring increments the game counters on the players shared by this test class.
+        game = self.game.model_copy(deep=True)
+        original_order = list(game.play_order)
+        first_hand = game.next_hand()
+        for _ in range(TRICKS_IN_GAME - 1):
+            self._play_trick(first_hand.current_trick)
+            first_hand.next_trick(game.play_order)
+
+        with self.assertRaises(HandNotDoneError):
+            game.next_hand()
+        self._play_trick(first_hand.current_trick)
+        second_hand = game.next_hand()
+
+        self.assertIsNot(first_hand, second_hand)
+        self.assertIs(second_hand, game.current_hand)
+        self.assertEqual(1, len(game.score_card))
+        for index, team in enumerate((self.team_a, self.team_b)):
+            wins = sum(trick.winner.team == index for trick in first_hand.tricks)
+            self.assertEqual(max(0, wins - 6), game.score_card.score(team))
+
+        self.assertEqual(1, len(second_hand.tricks))
+        self.assertEqual(0, len(second_hand.current_trick.stack))
+        self.assertEqual(original_order[1:] + original_order[:1], second_hand.current_trick.play_order)
+        for player in game.play_order:
+            self.assertEqual(13, len(player.hand))
 
     def test_hand_not_done(self):
         _ = self.game.next_hand()

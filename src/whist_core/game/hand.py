@@ -34,7 +34,7 @@ class Hand(BaseModel):
         :return: True if the hand is done, else False
         :rtype: bool
         """
-        return len(self.tricks) == TRICKS_IN_GAME and self.tricks[-1] is not None
+        return len(self.tricks) == TRICKS_IN_GAME and self.current_trick.done
 
     @property
     def current_trick(self):
