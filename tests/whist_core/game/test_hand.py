@@ -53,7 +53,7 @@ class HandTestCase(PlayerAtTableBaseTestCase):
         self.assertIsInstance(self.hand.json(), str)
 
     def test_hand_is_done_after_all_tricks(self):
-        self.hand.tricks = [MagicMock] * 13
+        self.hand.tricks = [MagicMock(done=True)] * 13
         with self.assertRaises(HandDoneError):
             self.hand.next_trick(self.play_order)
 

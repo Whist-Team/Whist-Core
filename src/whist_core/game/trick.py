@@ -1,6 +1,6 @@
 """Trick implementation"""
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from whist_core.cards.card import Card, Suit
 from whist_core.cards.card_container import OrderedCardContainer
@@ -17,7 +17,7 @@ class Trick(BaseModel):
     """
 
     play_order: list[PlayerAtTable]
-    stack: OrderedCardContainer = OrderedCardContainer.empty()
+    stack: OrderedCardContainer = Field(default_factory=OrderedCardContainer.empty)
     trump: Suit
 
     @property
